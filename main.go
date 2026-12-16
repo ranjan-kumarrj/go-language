@@ -21,10 +21,12 @@ var employees = []Employee{
 	{ID: 3, Name: "Kumar", Email: "kumar@example.com", Role: "Tester"},
 }
 
+// Home API
 func homeHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintln(w, "Welcome to Go Employee API!")
 }
 
+// Get all employees / Create employee
 func employeesHandler(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
@@ -59,6 +61,7 @@ func employeesHandler(w http.ResponseWriter, r *http.Request) {
 	http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 }
 
+// Get employee by ID
 func employeeDetailHandler(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
@@ -86,10 +89,45 @@ func employeeDetailHandler(w http.ResponseWriter, r *http.Request) {
 	http.Error(w, "Employee not found", http.StatusNotFound)
 }
 
+// Get employee statistics
+func employeeStatsHandler(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	developers := 0
+	teamLeads := 0
+	testers := 0
+
+	for _, employee := range employees {
+		switch employee.Role {
+		case "Developer":
+			developers++
+		case "Team Lead":
+			teamLeads++
+		case "Tester":
+			testers++
+		}
+	}
+
+	stats := map[string]int{
+		"total_employees": len(employees),
+		"developers":      developers,
+		"team_leads":      teamLeads,
+		"testers":         testers,
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(stats)
+}
+
 func main() {
 
 	http.HandleFunc("/", homeHandler)
 	http.HandleFunc("/api/employees", employeesHandler)
+	http.HandleFunc("/api/employees/stats", employeeStatsHandler)
 	http.HandleFunc("/api/employees/", employeeDetailHandler)
 
 	fmt.Println("Employee API running on port 8080")
