@@ -114,7 +114,7 @@ func employeeStatsHandler(w http.ResponseWriter, r *http.Request) {
 
 	stats := map[string]int{
 		"total_employees": len(employees),
-		"developers":      developers,
+		"developerssss":   developers,
 		"team_leads":      teamLeads,
 		"testers":         testers,
 	}
